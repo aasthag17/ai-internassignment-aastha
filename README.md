@@ -58,7 +58,7 @@ A responsive student enquiry form built using pure HTML, CSS, and JavaScript.
 
 ---
 
-## Part C — Webhook Integration (`part-c/index.html`) ✨
+## Part C — Webhook Integration (`part-c/index.html`) 
 
 Extends Part A with live N8N integration.
 
