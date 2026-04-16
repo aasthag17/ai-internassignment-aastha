@@ -1,8 +1,8 @@
-# ai-intern-assignment-[YourName]
+# AI INTERN assignment-AASTHA GUPTA
 
-**Name:** Aastha Gupta
+
 **Email:** [aasthagupta0604@gmail.com]  
-**Date of Submission:** [16 April 2026]
+**Date of Submission:** [17 April 2026]
 
 ---
 
