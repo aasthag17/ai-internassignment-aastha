@@ -1,0 +1,115 @@
+{
+  "name": "B2 – Scheduled University Data Fetch",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "node-cron",
+      "name": "Cron – Daily 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://universities.hipolabs.com/search?country=United+Kingdom&name=university",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "node-http",
+      "name": "HTTP Request – Fetch UK Universities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "language": "javaScript",
+        "jsCode": "// Transform raw API response into clean, labelled records\n// API: Hipolabs Universities API (free, no auth required)\n// Returns array of university objects with name, domains, web_pages, country\n\nconst items = $input.all();\nconst universities = items[0].json;\n\n// Filter: only include universities with a real web presence\n// and deduplicate by name\nconst seen = new Set();\nconst filtered = universities\n  .filter(u => {\n    // Must have a valid domain\n    if (!u.domains || u.domains.length === 0) return false;\n    // Must have a webpage URL\n    if (!u.web_pages || u.web_pages.length === 0) return false;\n    // Deduplicate\n    if (seen.has(u.name)) return false;\n    seen.add(u.name);\n    return true;\n  })\n  .slice(0, 20) // Limit to top 20 results\n  .map((u, index) => ({\n    rank: index + 1,\n    universityName: u.name,\n    country: u.country,\n    stateProvince: u['state-province'] || 'N/A',\n    primaryDomain: u.domains[0],\n    websiteUrl: u.web_pages[0],\n    fetchedAt: new Date().toISOString()\n  }));\n\nif (filtered.length === 0) {\n  throw new Error('No universities found after filtering. Check the API endpoint.');\n}\n\nconsole.log(`Fetched and filtered ${filtered.length} UK universities`);\n\n// Return as individual items for downstream nodes\nreturn filtered.map(u => ({ json: u }));\n"
+      },
+      "id": "node-code",
+      "name": "Code – Filter & Transform",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "number": [
+            {
+              "name": "rank",
+              "value": "={{ $json.rank }}"
+            }
+          ],
+          "string": [
+            {
+              "name": "universityName",
+              "value": "={{ $json.universityName }}"
+            },
+            {
+              "name": "country",
+              "value": "={{ $json.country }}"
+            },
+            {
+              "name": "stateProvince",
+              "value": "={{ $json.stateProvince }}"
+            },
+            {
+              "name": "primaryDomain",
+              "value": "={{ $json.primaryDomain }}"
+            },
+            {
+              "name": "websiteUrl",
+              "value": "={{ $json.websiteUrl }}"
+            },
+            {
+              "name": "fetchedAt",
+              "value": "={{ $json.fetchedAt }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set",
+      "name": "Set – Clean Labelled Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Cron – Daily 9am": {
+      "main": [
+        [{ "node": "HTTP Request – Fetch UK Universities", "type": "main", "index": 0 }]
+      ]
+    },
+    "HTTP Request – Fetch UK Universities": {
+      "main": [
+        [{ "node": "Code – Filter & Transform", "type": "main", "index": 0 }]
+      ]
+    },
+    "Code – Filter & Transform": {
+      "main": [
+        [{ "node": "Set – Clean Labelled Output", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2024-01-01T00:00:00.000Z",
+  "versionId": "1"
+}

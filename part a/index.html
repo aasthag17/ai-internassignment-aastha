@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Abroad — Student Enquiry</title>
+  <style>
+    /* ── Reset & Base ────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent:   #4F46E5;
+      --accent-h: #3730A3;
+      --danger:   #DC2626;
+      --success:  #16A34A;
+      --text:     #111827;
+      --muted:    #6B7280;
+      --border:   #D1D5DB;
+      --bg:       #F9FAFB;
+      --card:     #FFFFFF;
+      --radius:   10px;
+      --shadow:   0 4px 24px rgba(0,0,0,.08);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Card ────────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 600px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--accent);
+      padding: 2rem 2rem 1.5rem;
+      color: #fff;
+    }
+    .card-header h1 { font-size: 1.5rem; font-weight: 700; }
+    .card-header p  { font-size: .9rem; opacity: .85; margin-top: .35rem; }
+
+    /* ── Progress bar ────────────────────────────────────────── */
+    .progress-wrap {
+      background: var(--bg);
+      padding: .75rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .progress-bar { flex: 1; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s ease; }
+    .progress-label { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+
+    /* ── Form body ───────────────────────────────────────────── */
+    form { padding: 1.75rem 2rem 2rem; }
+
+    .field { margin-bottom: 1.25rem; }
+    label { display: block; font-size: .875rem; font-weight: 500; margin-bottom: .4rem; }
+    label .req { color: var(--danger); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    select,
+    textarea {
+      width: 100%;
+      padding: .625rem .875rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: .9rem;
+      color: var(--text);
+      background: var(--card);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+    }
+    input.error, select.error, textarea.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220,38,38,.12);
+    }
+    input.valid, select.valid, textarea.valid {
+      border-color: var(--success);
+    }
+
+    .error-msg {
+      font-size: .78rem;
+      color: var(--danger);
+      margin-top: .3rem;
+      min-height: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity .2s, transform .2s;
+    }
+    .error-msg.show { opacity: 1; transform: translateY(0); }
+
+    /* ── Two-column grid ─────────────────────────────────────── */
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 500px) { .row { grid-template-columns: 1fr; } }
+
+    /* ── Radio group ─────────────────────────────────────────── */
+    .radio-group {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      cursor: pointer;
+      font-weight: 400;
+      padding: .45rem .85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 99px;
+      transition: border-color .2s, background .2s;
+      font-size: .875rem;
+    }
+    .radio-group input[type="radio"] {
+      width: auto;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      accent-color: var(--accent);
+    }
+    .radio-group label:has(input:checked) {
+      border-color: var(--accent);
+      background: rgba(79,70,229,.07);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ── Char counter ────────────────────────────────────────── */
+    .counter-wrap { position: relative; }
+    .char-counter {
+      position: absolute;
+      bottom: .5rem;
+      right: .75rem;
+      font-size: .75rem;
+      color: var(--muted);
+      pointer-events: none;
+      transition: color .2s;
+    }
+    .char-counter.warn  { color: #D97706; }
+    .char-counter.limit { color: var(--danger); }
+    textarea.has-counter { padding-bottom: 1.75rem; }
+
+    /* ── Submit button ───────────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      padding: .8rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-top: .5rem;
+    }
+    .btn-submit:hover:not(:disabled)  { background: var(--accent-h); }
+    .btn-submit:active:not(:disabled) { transform: scale(.99); }
+    .btn-submit:disabled { opacity: .65; cursor: not-allowed; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Thank-you state ─────────────────────────────────────── */
+    .thankyou {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 3rem 2rem;
+      gap: 1rem;
+    }
+    .thankyou.show { display: flex; }
+    .thankyou svg { color: var(--success); }
+    .thankyou h2  { font-size: 1.4rem; font-weight: 700; }
+    .thankyou p   { color: var(--muted); max-width: 340px; line-height: 1.6; }
+    .thankyou .back-btn {
+      margin-top: .5rem;
+      padding: .5rem 1.5rem;
+      border: 1.5px solid var(--accent);
+      border-radius: 99px;
+      color: var(--accent);
+      background: transparent;
+      cursor: pointer;
+      font-size: .875rem;
+      font-weight: 500;
+      transition: background .2s;
+    }
+    .thankyou .back-btn:hover { background: rgba(79,70,229,.07); }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <!-- Header -->
+  <div class="card-header">
+    <h1>Student Enquiry Form</h1>
+    <p>Fill in your details and we'll match you with the right university.</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+    <span class="progress-label" id="progress-label">0 / 6 fields</span>
+  </div>
+
+  <!-- Form -->
+  <form id="lead-form" novalidate>
+
+    <div class="row">
+      <!-- Full name -->
+      <div class="field">
+        <label for="fullname">Full name <span class="req">*</span></label>
+        <input type="text" id="fullname" name="fullname" placeholder="Jane Doe" autocomplete="name" />
+        <div class="error-msg" id="err-fullname">&#9888; Please enter your full name.</div>
+      </div>
+
+      <!-- Email -->
+      <div class="field">
+        <label for="email">Email address <span class="req">*</span></label>
+        <input type="email" id="email" name="email" placeholder="jane@example.com" autocomplete="email" />
+        <div class="error-msg" id="err-email">&#9888; Enter a valid email address.</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Country -->
+      <div class="field">
+        <label for="country">Country <span class="req">*</span></label>
+        <select id="country" name="country">
+          <option value="">— Select country —</option>
+          <option>India</option><option>United Kingdom</option><option>United States</option>
+          <option>Canada</option><option>Australia</option><option>Germany</option>
+          <option>France</option><option>UAE</option><option>Singapore</option>
+          <option>Nigeria</option><option>Kenya</option><option>South Africa</option>
+          <option>Brazil</option><option>Mexico</option><option>Other</option>
+        </select>
+        <div class="error-msg" id="err-country">&#9888; Please select your country.</div>
+      </div>
+
+      <!-- Preferred university -->
+      <div class="field">
+        <label for="university">Preferred university <span class="req">*</span></label>
+        <input type="text" id="university" name="university" placeholder="e.g. University of Manchester" />
+        <div class="error-msg" id="err-university">&#9888; Please enter a preferred university.</div>
+      </div>
+    </div>
+
+    <!-- Course level -->
+    <div class="field">
+      <label>Course level <span class="req">*</span></label>
+      <div class="radio-group" id="course-group">
+        <label><input type="radio" name="course" value="UG" /> Undergraduate (UG)</label>
+        <label><input type="radio" name="course" value="PG" /> Postgraduate (PG)</label>
+        <label><input type="radio" name="course" value="PhD" /> PhD</label>
+      </div>
+      <div class="error-msg" id="err-course">&#9888; Please select a course level.</div>
+    </div>
+
+    <!-- Message -->
+    <div class="field">
+      <label for="message">Your message <span class="req">*</span></label>
+      <div class="counter-wrap">
+        <textarea id="message" name="message" rows="4" maxlength="300"
+          placeholder="Tell us about your study goals, timeline, or any questions…"
+          class="has-counter"></textarea>
+        <span class="char-counter" id="char-counter">0 / 300</span>
+      </div>
+      <div class="error-msg" id="err-message">&#9888; Please enter a message (max 300 characters).</div>
+    </div>
+
+    <button type="submit" class="btn-submit" id="submit-btn">
+      <span id="btn-text">Submit Enquiry</span>
+    </button>
+  </form>
+
+  <!-- Thank you panel -->
+  <div class="thankyou" id="thankyou">
+    <svg width="64" height="64" fill="none" viewBox="0 0 64 64" stroke="currentColor" stroke-width="2.5">
+      <circle cx="32" cy="32" r="28" stroke-opacity=".25"/>
+      <path d="M20 32 l9 9 15-18" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2>Enquiry Received!</h2>
+    <p>Thank you for reaching out. Our admissions team will contact you within 2 business days.</p>
+    <button class="back-btn" onclick="resetForm()">Submit another enquiry</button>
+  </div>
+</div>
+
+<script>
+  /* ── Helpers ─────────────────────────────────────────────── */
+  const $ = id => document.getElementById(id);
+  const FIELDS = 6; // fullname, email, country, university, course, message
+
+  function showError(id, msg) {
+    const el = $(id);
+    if (msg) el.textContent = '⚠ ' + msg;
+    el.classList.add('show');
+  }
+  function clearError(id) { $(id).classList.remove('show'); }
+
+  function markValid(el)   { el.classList.remove('error'); el.classList.add('valid'); }
+  function markInvalid(el) { el.classList.add('error');   el.classList.remove('valid'); }
+  function clearMark(el)   { el.classList.remove('error', 'valid'); }
+
+  /* ── Live progress bar ───────────────────────────────────── */
+  function updateProgress() {
+    const fullname   = $('fullname').value.trim().length >= 2;
+    const email      = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value);
+    const country    = $('country').value !== '';
+    const university = $('university').value.trim().length >= 2;
+    const course     = !!document.querySelector('input[name="course"]:checked');
+    const message    = $('message').value.trim().length >= 10;
+    const filled = [fullname, email, country, university, course, message].filter(Boolean).length;
+    $('progress').style.width = (filled / FIELDS * 100) + '%';
+    $('progress-label').textContent = `${filled} / ${FIELDS} fields`;
+  }
+
+  /* ── Char counter ────────────────────────────────────────── */
+  $('message').addEventListener('input', function () {
+    const n = this.value.length;
+    const counter = $('char-counter');
+    counter.textContent = `${n} / 300`;
+    counter.className = 'char-counter' + (n >= 300 ? ' limit' : n >= 260 ? ' warn' : '');
+    updateProgress();
+  });
+
+  /* ── Live validation on blur ─────────────────────────────── */
+  $('fullname').addEventListener('blur', function () {
+    if (this.value.trim().length < 2) { markInvalid(this); showError('err-fullname', 'Please enter your full name.'); }
+    else { markValid(this); clearError('err-fullname'); }
+    updateProgress();
+  });
+  $('email').addEventListener('blur', function () {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value)) { markInvalid(this); showError('err-email', 'Enter a valid email address.'); }
+    else { markValid(this); clearError('err-email'); }
+    updateProgress();
+  });
+  $('country').addEventListener('change', function () {
+    if (!this.value) { markInvalid(this); showError('err-country', 'Please select your country.'); }
+    else { markValid(this); clearError('err-country'); }
+    updateProgress();
+  });
+  $('university').addEventListener('blur', function () {
+    if (this.value.trim().length < 2) { markInvalid(this); showError('err-university', 'Please enter a preferred university.'); }
+    else { markValid(this); clearError('err-university'); }
+    updateProgress();
+  });
+  document.querySelectorAll('input[name="course"]').forEach(r => {
+    r.addEventListener('change', () => { clearError('err-course'); updateProgress(); });
+  });
+  $('message').addEventListener('blur', function () {
+    const l = this.value.trim().length;
+    if (l < 10) { markInvalid(this); showError('err-message', 'Message too short (min 10 characters).'); }
+    else { markValid(this); clearError('err-message'); }
+  });
+
+  /* ── Form submission ─────────────────────────────────────── */
+  $('lead-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const name       = $('fullname').value.trim();
+    const email      = $('email').value.trim();
+    const country    = $('country').value;
+    const university = $('university').value.trim();
+    const courseEl   = document.querySelector('input[name="course"]:checked');
+    const message    = $('message').value.trim();
+
+    let valid = true;
+
+    if (name.length < 2)    { markInvalid($('fullname'));   showError('err-fullname', 'Please enter your full name.'); valid = false; }
+    else                    { markValid($('fullname'));      clearError('err-fullname'); }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { markInvalid($('email')); showError('err-email', 'Enter a valid email address.'); valid = false; }
+    else                    { markValid($('email'));         clearError('err-email'); }
+
+    if (!country)           { markInvalid($('country'));    showError('err-country', 'Please select your country.'); valid = false; }
+    else                    { markValid($('country'));       clearError('err-country'); }
+
+    if (university.length < 2) { markInvalid($('university')); showError('err-university', 'Please enter a preferred university.'); valid = false; }
+    else                    { markValid($('university'));   clearError('err-university'); }
+
+    if (!courseEl)          { showError('err-course', 'Please select a course level.'); valid = false; }
+    else                    { clearError('err-course'); }
+
+    if (message.length < 10) { markInvalid($('message')); showError('err-message', 'Message too short (min 10 characters).'); valid = false; }
+    else                    { markValid($('message'));      clearError('err-message'); }
+
+    if (!valid) return;
+
+    /* ── Loading state ─────────────────────────────────────── */
+    const btn = $('submit-btn');
+    btn.disabled = true;
+    $('btn-text').textContent = 'Submitting…';
+    btn.insertAdjacentHTML('beforeend', '<div class="spinner"></div>');
+
+    const payload = {
+      name,
+      email,
+      country,
+      university,
+      courseLevel: courseEl.value,
+      message,
+      submittedAt: new Date().toISOString()
+    };
+
+    /* ── Console log (Part A requirement) ──────────────────── */
+    console.log('📋 Lead Submission:', JSON.stringify(payload, null, 2));
+
+    /* ── Part C: POST to N8N webhook (if URL configured) ───── */
+    const WEBHOOK_URL = ''; // ← paste your Part B webhook URL here for Part C
+
+    try {
+      if (WEBHOOK_URL) {
+        const res = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } else {
+        // Simulate network delay when no webhook configured
+        await new Promise(r => setTimeout(r, 1200));
+      }
+      showThankYou();
+    } catch (err) {
+      console.error('Submission error:', err);
+      btn.disabled = false;
+      $('btn-text').textContent = 'Submit Enquiry';
+      btn.querySelector('.spinner')?.remove();
+      alert('Something went wrong. Please try again.');
+    }
+  });
+
+  function showThankYou() {
+    $('lead-form').style.display = 'none';
+    $('thankyou').classList.add('show');
+  }
+
+  function resetForm() {
+    $('lead-form').reset();
+    document.querySelectorAll('input, select, textarea').forEach(el => clearMark(el));
+    document.querySelectorAll('.error-msg').forEach(el => el.classList.remove('show'));
+    $('char-counter').textContent = '0 / 300';
+    $('progress').style.width = '0%';
+    $('progress-label').textContent = '0 / 6 fields';
+    const btn = $('submit-btn');
+    btn.disabled = false;
+    $('btn-text').textContent = 'Submit Enquiry';
+    btn.querySelector('.spinner')?.remove();
+    $('lead-form').style.display = 'block';
+    $('thankyou').classList.remove('show');
+  }
+</script>
+</body>
+</html>
